@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>密鑰管理器</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Hamburger Menu -->
+    <div class="hamburger-menu" id="hamburgerMenu">
+        <div class="hamburger-icon" id="hamburgerIcon">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <div class="menu-content" id="menuContent">
+            <div class="menu-header">
+                <h3>🔐 密鑰管理器</h3>
+            </div>
+            <nav class="menu-nav">
+                <a href="#" class="menu-item active" data-view="query">📋 查詢 Secrets</a>
+                <a href="#" class="menu-item" data-view="add">➕ 新增 Secret</a>
+                <a href="#" class="menu-item" data-view="logs">📊 操作記錄</a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Overlay for menu -->
+    <div class="menu-overlay" id="menuOverlay"></div>
+
+    <div class="container">
+        <!-- Query View (Default) -->
+        <div id="queryView" class="view active">
+            <header class="view-header">
+                <h1>Secret 查詢</h1>
+                <p>管理和查看您的 API Keys 和敏感資訊</p>
+            </header>
+
+            <main>
+                <!-- Search and Filter Controls -->
+                <section class="controls-section">
+                    <div class="search-container">
+                        <input type="text" id="searchInput" placeholder="搜尋 Secret 名稱或描述..." class="search-input">
+                        <button id="searchBtn" class="search-btn">🔍</button>
+                    </div>
+                    <div class="filter-container">
+                        <select id="sortSelect" class="sort-select">
+                            <option value="updated_desc">最後更新 (新到舊)</option>
+                            <option value="updated_asc">最後更新 (舊到新)</option>
+                            <option value="name_asc">名稱 (A-Z)</option>
+                            <option value="name_desc">名稱 (Z-A)</option>
+                            <option value="created_desc">建立時間 (新到舊)</option>
+                            <option value="created_asc">建立時間 (舊到新)</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- Secrets List -->
+                <section class="secrets-list-section">
+                    <div id="secretsList" class="secrets-list">
+                        <!-- Secrets will be loaded here -->
+                    </div>
+
+                    <!-- Pagination -->
+                    <div id="pagination" class="pagination" style="display: none;">
+                        <button id="prevPage" class="page-btn">上一頁</button>
+                        <span id="pageInfo" class="page-info">第 1 頁，共 1 頁</span>
+                        <button id="nextPage" class="page-btn">下一頁</button>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Add View -->
+        <div id="addView" class="view">
+            <header class="view-header">
+                <h1>新增 Secret</h1>
+                <p>建立新的 API Key 或敏感資訊</p>
+            </header>
+
+            <main>
+                <section class="secret-form-section">
+                    <form id="secretForm">
+                        <div class="form-group">
+                            <label for="secretName">Secret 名稱 *</label>
+                            <input type="text" id="secretName" name="secretName" required placeholder="例如: GitHub API Keys">
+                            <div id="nameError" class="error-message" style="display: none;"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="secretDescription">描述</label>
+                            <textarea id="secretDescription" name="secretDescription" rows="3" placeholder="詳細描述這個 secret 的用途..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Secret 項目</label>
+                            <div id="secretItems">
+                                <div class="secret-item">
+                                    <div class="item-row">
+                                        <input type="text" class="item-key" placeholder="Key (例如: api_token)" required>
+                                        <input type="text" class="item-value" placeholder="Value" required>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" class="item-password-protected">
+                                            <span class="checkmark"></span>
+                                            密碼保護
+                                        </label>
+                                        <button type="button" class="btn-remove" onclick="removeSecretItem(this)">移除</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" id="addSecretItem" class="btn-secondary">+ 新增項目</button>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">儲存 Secret</button>
+                            <button type="button" id="cancelEdit" class="btn-secondary" style="display: none;">取消編輯</button>
+                        </div>
+                    </form>
+                </section>
+            </main>
+        </div>
+
+        <!-- Logs View -->
+        <div id="logsView" class="view">
+            <header class="view-header">
+                <h1>操作記錄</h1>
+                <p>查看系統操作歷史記錄</p>
+            </header>
+
+            <main>
+                <section class="logs-controls-section">
+                    <div class="logs-filters">
+                        <input type="date" id="logDateFrom" class="date-input">
+                        <span>至</span>
+                        <input type="date" id="logDateTo" class="date-input">
+                        <select id="logActionFilter" class="action-filter">
+                            <option value="">所有操作</option>
+                            <option value="create">新增</option>
+                            <option value="read">查看</option>
+                            <option value="update">更新</option>
+                            <option value="delete">刪除</option>
+                            <option value="rename">重新命名</option>
+                        </select>
+                        <button id="filterLogsBtn" class="btn-primary">篩選</button>
+                    </div>
+                </section>
+
+                <section class="logs-list-section">
+                    <div id="logsList" class="logs-list">
+                        <!-- Logs will be loaded here -->
+                    </div>
+
+                    <!-- Logs Pagination -->
+                    <div id="logsPagination" class="pagination" style="display: none;">
+                        <button id="prevLogsPage" class="page-btn">上一頁</button>
+                        <span id="logsPageInfo" class="page-info">第 1 頁，共 1 頁</span>
+                        <button id="nextLogsPage" class="page-btn">下一頁</button>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal for viewing secret details -->
+    <div id="secretModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Secret 詳細資訊</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="modalContent">
+                    <!-- Secret details will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="editSecretBtn" class="btn-primary">編輯</button>
+                <button id="renameSecretBtn" class="btn-secondary">重新命名</button>
+                <button id="deleteSecretBtn" class="btn-danger">刪除</button>
+                <button class="btn-secondary modal-close">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rename Modal -->
+    <div id="renameModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>重新命名 Secret</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="renameForm">
+                    <div class="form-group">
+                        <label for="newSecretName">新名稱 *</label>
+                        <input type="text" id="newSecretName" name="newSecretName" required>
+                        <div id="renameError" class="error-message" style="display: none;"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="confirmRenameBtn" class="btn-primary">確認重新命名</button>
+                <button class="btn-secondary modal-close">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading indicator -->
+    <div id="loading" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>處理中...</p>
+    </div>
+
+    <!-- Toast notifications -->
+    <div id="toast" class="toast"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
